@@ -38,7 +38,8 @@
       <span class="badge">Open • 11 AM – 11 PM</span>
     </div>
   </div>
-  <p style="text-align:center; font-size:12.5px; color:#7a5a30; margin:10px 16px 0;">📍 آرڈر کرتے وقت اپنی لوکیشن بھیجنے کی اجازت دیں — ڈیلیوری آپ تک آسانی سے پہنچے گی<br>Tap Order and allow location — your delivery pin goes with the order on WhatsApp.</p>
+  <p id="locNote" style="text-align:center; font-size:12.5px; color:#7a5a30; margin:10px 16px 0;">📍 آرڈر کرتے وقت اپنی لوکیشن بھیجنے کی اجازت دیں — ڈیلیوری آپ تک آسانی سے پہنچے گی<br>Tap Order and allow location — your delivery pin goes with the order on WhatsApp.</p>
+  <p id="tableBadge" style="display:none; text-align:center; font-size:14px; font-weight:bold; color:#7a3b00; margin:10px 16px 0;"></p>
 
   <h2>🍢 BBQ</h2>
   <div class="dish"><div><h3>Chicken Tikka <span>چکن تکہ</span></h3><p>Charcoal grilled, spicy desi masala</p></div>
@@ -82,17 +83,26 @@
 
   <footer>📱 Scan • Order on WhatsApp • Pay at the counter<br>Demo menu — Lazeez Restaurant</footer>
 <script>
+var tableNo = new URLSearchParams(window.location.search).get('table');
+if (tableNo) {
+  var ln = document.getElementById('locNote'); if (ln) ln.style.display = 'none';
+  var tb = document.getElementById('tableBadge');
+  if (tb) { tb.style.display = 'block'; tb.textContent = '🪑 Table ' + tableNo; }
+}
 document.querySelectorAll('a.order').forEach(function (btn) {
   btn.addEventListener('click', function (e) {
     e.preventDefault();
     var original = btn.href;
     function go(extra) {
-      if (!extra) { window.location.href = original; return; }
       var u = new URL(original);
       var msg = u.searchParams.get('text') || '';
-      u.searchParams.set('text', msg + extra);
+      if (tableNo) msg += '\n🪑 Table: ' + tableNo;
+      if (extra) msg += extra;
+      if (!extra && !tableNo) { window.location.href = original; return; }
+      u.searchParams.set('text', msg);
       window.location.href = u.toString();
     }
+    if (tableNo) { go(''); return; }
     if (!navigator.geolocation) { go(''); return; }
     var done = false;
     var timer = setTimeout(function () { if (!done) { done = true; go(''); } }, 6000);
